@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los datos de salud y las credenciales se quedan solo en el dispositivo. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="." />
+</full-backup-content>

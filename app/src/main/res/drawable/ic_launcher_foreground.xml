@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Gota -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,28C62,40 74,49 74,62C74,73 65,80 54,80C43,80 34,73 34,62C34,49 46,40 54,28Z" />
+    <!-- Signo + -->
+    <path
+        android:fillColor="#FF8DA1"
+        android:pathData="M51.5,56h5v5.5h5.5v5h-5.5v5.5h-5v-5.5h-5.5v-5h5.5z" />
+</vector>
