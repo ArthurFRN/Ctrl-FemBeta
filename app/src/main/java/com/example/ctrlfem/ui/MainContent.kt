@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,24 +37,23 @@ import com.example.ctrlfem.ui.components.AppIconView
 import com.example.ctrlfem.ui.dialogs.PeriodDialog
 import com.example.ctrlfem.ui.dialogs.SymptomsDialog
 import com.example.ctrlfem.ui.home.HomeScreen
+import com.example.ctrlfem.ui.onboarding.OnboardingScreen
 import com.example.ctrlfem.ui.profile.ProfileScreen
 import com.example.ctrlfem.ui.stats.StatsScreen
-import com.example.ctrlfem.ui.theme.CfInk
-import com.example.ctrlfem.ui.theme.CfLine
-import com.example.ctrlfem.ui.theme.CfMuted
-import com.example.ctrlfem.ui.theme.CfPinkSoft
-import com.example.ctrlfem.ui.theme.CfRose
-import com.example.ctrlfem.ui.theme.CfWhite
+import com.example.ctrlfem.ui.theme.AppThemeColors
 
 @Composable
 fun CtrlFemApp(state: AppState) {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = CfWhite,
-        contentColor = CfInk
+        color = AppThemeColors.bg,
+        contentColor = AppThemeColors.ink
     ) {
-        if (state.user == null) {
+        val user = state.user
+        if (user == null || !user.emailVerified) {
             AuthScreen(state)
+        } else if (!state.hasCompletedOnboarding) {
+            OnboardingScreen(state)
         } else {
             MainContent(state)
         }
@@ -80,7 +78,7 @@ private fun MainContent(state: AppState) {
 
     BackHandler(enabled = tab != 0) { tab = 0 }
 
-    Column(modifier = Modifier.fillMaxSize().background(CfWhite)) {
+    Column(modifier = Modifier.fillMaxSize().background(AppThemeColors.bg)) {
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -134,8 +132,8 @@ private fun MainContent(state: AppState) {
 
 @Composable
 private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth().background(CfWhite).navigationBarsPadding()) {
-        HorizontalDivider(color = CfLine)
+    Column(modifier = Modifier.fillMaxWidth().background(AppThemeColors.surface).navigationBarsPadding()) {
+        HorizontalDivider(color = AppThemeColors.line)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -154,18 +152,18 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
-                            .background(if (active) CfPinkSoft else CfWhite)
+                            .background(if (active) AppThemeColors.pinkSoft else AppThemeColors.surface)
                             .padding(horizontal = 16.dp, vertical = 5.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        AppIconView(item.icon, if (active) CfRose else CfMuted, 24.dp)
+                        AppIconView(item.icon, if (active) AppThemeColors.primaryDark else AppThemeColors.muted, 24.dp)
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         item.label,
                         fontSize = 11.sp,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        color = if (active) CfRose else CfMuted
+                        color = if (active) AppThemeColors.primaryDark else AppThemeColors.muted
                     )
                 }
             }

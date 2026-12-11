@@ -1,11 +1,9 @@
 package com.example.ctrlfem
 
-import android.graphics.Color
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import com.example.ctrlfem.notifications.NotificationHelper
 import com.example.ctrlfem.ui.CtrlFemApp
 import com.example.ctrlfem.ui.theme.CtrlFemTheme
@@ -18,13 +16,17 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         NotificationHelper.createNotificationChannel(applicationContext)
 
-        // La app usa siempre un fondo claro: iconos oscuros en las barras del sistema.
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        // Protección de pantalla (bloquea capturas y oculta contenido en recientes)
+        window.setFlags(
+            WindowManager.LayoutParams.FLAG_SECURE,
+            WindowManager.LayoutParams.FLAG_SECURE
         )
+
         setContent {
-            CtrlFemTheme {
+            CtrlFemTheme(
+                themeMode = appState.themeMode,
+                accentPalette = appState.accentPalette
+            ) {
                 CtrlFemApp(appState)
             }
         }

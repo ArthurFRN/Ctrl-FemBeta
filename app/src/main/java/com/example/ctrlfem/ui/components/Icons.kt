@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-enum class AppIcon { Home, Calendar, Chart, Person, Drop, Plus, ChevronLeft, ChevronRight, Check, Heart, Shield, Alert }
+enum class AppIcon { Home, Calendar, Chart, Person, Drop, Plus, ChevronLeft, ChevronRight, Check, Heart, Shield, Alert, Eye, EyeOff, Info }
 
 /** Iconos dibujados con Canvas (evita depender de material-icons-extended). */
 @Composable
@@ -141,6 +141,53 @@ fun AppIconView(icon: AppIcon, tint: Color, size: Dp = 24.dp, modifier: Modifier
                 drawPath(tri, tint, style = stroke)
                 drawLine(tint, Offset(w * 0.5f, h * 0.38f), Offset(w * 0.5f, h * 0.58f), stroke.width, StrokeCap.Round)
                 drawCircle(tint, radius = w * 0.04f, center = Offset(w * 0.5f, h * 0.7f))
+            }
+            AppIcon.Eye -> {
+                drawArc(
+                    color = tint,
+                    startAngle = 210f,
+                    sweepAngle = 120f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.12f, h * 0.28f),
+                    size = Size(w * 0.76f, h * 0.54f),
+                    style = stroke
+                )
+                drawArc(
+                    color = tint,
+                    startAngle = 30f,
+                    sweepAngle = 120f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.12f, h * 0.18f),
+                    size = Size(w * 0.76f, h * 0.54f),
+                    style = stroke
+                )
+                drawCircle(tint, radius = w * 0.12f, center = Offset(w * 0.5f, h * 0.5f))
+            }
+            AppIcon.EyeOff -> {
+                drawArc(
+                    color = tint,
+                    startAngle = 210f,
+                    sweepAngle = 120f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.12f, h * 0.28f),
+                    size = Size(w * 0.76f, h * 0.54f),
+                    style = stroke
+                )
+                drawArc(
+                    color = tint,
+                    startAngle = 30f,
+                    sweepAngle = 120f,
+                    useCenter = false,
+                    topLeft = Offset(w * 0.12f, h * 0.18f),
+                    size = Size(w * 0.76f, h * 0.54f),
+                    style = stroke
+                )
+                drawLine(tint, Offset(w * 0.2f, h * 0.2f), Offset(w * 0.8f, h * 0.8f), stroke.width * 1.2f, StrokeCap.Round)
+            }
+            AppIcon.Info -> {
+                drawCircle(tint, radius = w * 0.38f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                drawCircle(tint, radius = w * 0.04f, center = Offset(w * 0.5f, h * 0.32f))
+                drawLine(tint, Offset(w * 0.5f, h * 0.44f), Offset(w * 0.5f, h * 0.68f), stroke.width, StrokeCap.Round)
             }
         }
     }

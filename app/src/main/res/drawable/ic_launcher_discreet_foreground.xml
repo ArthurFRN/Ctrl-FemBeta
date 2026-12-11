@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Flor/estrella minimalista neutra para el ícono discreto (Bienestar) -->
+    <path
+        android:fillColor="#7D5260"
+        android:pathData="M54,32 C58,44 68,54 80,54 C68,54 58,64 54,76 C50,64 40,54 28,54 C40,54 50,44 54,32 Z" />
+    <path
+        android:fillColor="#9B6B7C"
+        android:pathData="M54,40 C56,48 62,54 70,54 C62,54 56,60 54,68 C52,60 46,54 38,54 C46,54 52,48 54,40 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,50 A4,4 0 1,1 53.99,50 Z" />
+</vector>

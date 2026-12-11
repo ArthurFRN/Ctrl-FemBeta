@@ -55,22 +55,7 @@ import com.example.ctrlfem.ui.components.SoftButton
 import com.example.ctrlfem.ui.components.SoftCard
 import com.example.ctrlfem.ui.describeDay
 import com.example.ctrlfem.ui.logLabels
-import com.example.ctrlfem.ui.theme.CfBlush
-import com.example.ctrlfem.ui.theme.CfCyan
-import com.example.ctrlfem.ui.theme.CfCyanBg
-import com.example.ctrlfem.ui.theme.CfCyanDeep
-import com.example.ctrlfem.ui.theme.CfCyanLight
-import com.example.ctrlfem.ui.theme.CfInk
-import com.example.ctrlfem.ui.theme.CfLavender
-import com.example.ctrlfem.ui.theme.CfLine
-import com.example.ctrlfem.ui.theme.CfMuted
-import com.example.ctrlfem.ui.theme.CfOnCyan
-import com.example.ctrlfem.ui.theme.CfPink
-import com.example.ctrlfem.ui.theme.CfPinkSoft
-import com.example.ctrlfem.ui.theme.CfPinkStrong
-import com.example.ctrlfem.ui.theme.CfPurple
-import com.example.ctrlfem.ui.theme.CfRose
-import com.example.ctrlfem.ui.theme.CfWhite
+import com.example.ctrlfem.ui.theme.AppThemeColors
 
 @Composable
 fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
@@ -110,7 +95,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(CfBlush, CfWhite)))
+            .background(Brush.verticalGradient(listOf(AppThemeColors.blush, AppThemeColors.bg)))
     ) {
         Column(
             modifier = Modifier
@@ -119,7 +104,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text("Calendario", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Calendario", fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = AppThemeColors.ink)
 
             SoftCard(Modifier.fillMaxWidth(), contentPadding = 12.dp) {
                 // Navegación de mes
@@ -130,7 +115,8 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                         modifier = Modifier.weight(1f),
                         textAlign = TextAlign.Center,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = AppThemeColors.ink
                     )
                     NavArrow(AppIcon.ChevronRight, "Mes siguiente", monthsFromToday < 12) { shiftMonth(1) }
                 }
@@ -139,7 +125,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                         onClick = { year = t[0]; month = t[1]; selected = today },
                         modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        Text("Ir a hoy", color = CfRose, fontWeight = FontWeight.Bold)
+                        Text("Ir a hoy", color = AppThemeColors.primaryDark, fontWeight = FontWeight.Bold)
                     }
                 }
 
@@ -150,7 +136,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                             it,
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
-                            color = CfMuted,
+                            color = AppThemeColors.muted,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -185,13 +171,13 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
             // Leyenda
             SoftCard(Modifier.fillMaxWidth(), contentPadding = 12.dp) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LegendItem("Período", Modifier.weight(1f)) { LegendSwatch(CfPinkStrong) }
-                    LegendItem("Período estimado", Modifier.weight(1.3f)) { LegendSwatch(CfPinkSoft, dashed = true) }
+                    LegendItem("Período", Modifier.weight(1f)) { LegendSwatch(AppThemeColors.primary) }
+                    LegendItem("Período estimado", Modifier.weight(1.3f)) { LegendSwatch(AppThemeColors.pinkSoft, dashed = true) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LegendItem("Ventana fértil", Modifier.weight(1f)) { LegendSwatch(CfCyanBg, border = CfCyanLight) }
-                    LegendItem("Ovulación", Modifier.weight(1.3f)) { LegendSwatch(CfCyan) }
+                    LegendItem("Ventana fértil", Modifier.weight(1f)) { LegendSwatch(AppThemeColors.secondaryBg, border = AppThemeColors.secondary) }
+                    LegendItem("Ovulación", Modifier.weight(1.3f)) { LegendSwatch(AppThemeColors.secondary) }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,28 +192,29 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(if (editMode) CfPink else CfWhite)
-                    .border(1.dp, if (editMode) CfPinkStrong else CfLine, RoundedCornerShape(20.dp))
+                    .background(if (editMode) AppThemeColors.pinkSoft else AppThemeColors.cardBg)
+                    .border(1.dp, if (editMode) AppThemeColors.primary else AppThemeColors.line, RoundedCornerShape(20.dp))
                     .clickable(role = Role.Switch) { editMode = !editMode }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppIconView(AppIcon.Drop, if (editMode) CfInk else CfRose, 20.dp)
+                AppIconView(AppIcon.Drop, if (editMode) AppThemeColors.primaryDark else AppThemeColors.primaryDark, 20.dp)
                 Spacer(Modifier.size(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         if (editMode) "Marcando período: toca los días" else "Marcar días de período",
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        color = AppThemeColors.ink
                     )
                     Text(
                         if (editMode) "Toca de nuevo un día para quitarlo. Pulsa aquí para terminar."
                         else "Actívalo y toca los días en que te llegó la regla.",
                         fontSize = 12.sp,
-                        color = if (editMode) CfInk else CfMuted
+                        color = AppThemeColors.muted
                     )
                 }
-                if (editMode) AppIconView(AppIcon.Check, CfInk, 22.dp)
+                if (editMode) AppIconView(AppIcon.Check, AppThemeColors.primaryDark, 22.dp)
             }
 
             // Detalle del día seleccionado
@@ -235,11 +222,11 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
             val log = state.logs[selected]
             val future = selected > today
             SoftCard(Modifier.fillMaxWidth()) {
-                Text(Dates.longDate(selected), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                Text(Dates.longDate(selected), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = AppThemeColors.ink)
                 val cd = info.cycleDay
                 Text(
                     describeDay(info) + if (cd != null) " · Día $cd del ciclo" else "",
-                    color = CfMuted,
+                    color = AppThemeColors.muted,
                     fontSize = 13.sp
                 )
                 if (log != null) {
@@ -252,8 +239,8 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                             rowChips.forEach { label ->
                                 Pill(
                                     label,
-                                    if (label.startsWith("Ánimo")) CfLavender else CfBlush,
-                                    if (label.startsWith("Ánimo")) CfPurple else CfInk
+                                    if (label.startsWith("Ánimo")) AppThemeColors.lavender else AppThemeColors.blush,
+                                    if (label.startsWith("Ánimo")) AppThemeColors.purple else AppThemeColors.ink
                                 )
                             }
                         }
@@ -261,7 +248,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                     if (log.sexProtection == 2 && (info.isFertile || info.isOvulation)) {
                         Text(
                             "⚠️ Relaciones sin protección en ventana fértil (alta probabilidad de embarazo)",
-                            color = CfRose,
+                            color = AppThemeColors.primaryDark,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 4.dp)
@@ -272,7 +259,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                 if (future) {
                     Text(
                         "Los días futuros solo muestran estimaciones; no se pueden registrar.",
-                        color = CfMuted,
+                        color = AppThemeColors.muted,
                         fontSize = 13.sp
                     )
                 } else {
@@ -281,7 +268,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
                             text = if (info.isPeriod) "Quitar período" else "Marcar período",
                             onClick = { state.togglePeriodDay(selected) },
                             modifier = Modifier.weight(1f),
-                            leading = { AppIconView(AppIcon.Drop, CfInk, 16.dp) }
+                            leading = { AppIconView(AppIcon.Drop, if (AppThemeColors.isDark) AppThemeColors.bg else AppThemeColors.ink, 16.dp) }
                         )
                         SoftButton(
                             text = if (log == null) "Agregar síntomas" else "Editar síntomas",
@@ -295,7 +282,7 @@ fun CalendarScreen(state: AppState, onSymptoms: (Int) -> Unit) {
             Text(
                 "Las fechas estimadas se recalculan con el promedio real de tus ciclos. " +
                     "Son una referencia y no sustituyen la consulta médica ni sirven como método anticonceptivo.",
-                color = CfMuted,
+                color = AppThemeColors.muted,
                 fontSize = 11.sp
             )
             Spacer(Modifier.height(8.dp))
@@ -313,7 +300,7 @@ private fun NavArrow(icon: AppIcon, description: String, enabled: Boolean, onCli
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center
     ) {
-        AppIconView(icon, if (enabled) CfRose else CfLine, 24.dp)
+        AppIconView(icon, if (enabled) AppThemeColors.primaryDark else AppThemeColors.line, 24.dp)
     }
 }
 
@@ -339,11 +326,11 @@ private fun RowScope.DayCell(
     val bg: Color
     val fg: Color
     when {
-        info.isPeriod -> { bg = CfPinkStrong; fg = CfInk }
-        info.isOvulation -> { bg = CfCyan; fg = CfOnCyan }
-        info.isFertile -> { bg = CfCyanBg; fg = CfCyanDeep }
-        info.isPredictedPeriod -> { bg = CfPinkSoft; fg = CfRose }
-        else -> { bg = Color.Transparent; fg = CfInk }
+        info.isPeriod -> { bg = AppThemeColors.primary; fg = if (AppThemeColors.isDark) AppThemeColors.bg else AppThemeColors.ink }
+        info.isOvulation -> { bg = AppThemeColors.secondary; fg = AppThemeColors.ink }
+        info.isFertile -> { bg = AppThemeColors.secondaryBg; fg = AppThemeColors.secondaryDeep }
+        info.isPredictedPeriod -> { bg = AppThemeColors.pinkSoft; fg = AppThemeColors.primaryDark }
+        else -> { bg = Color.Transparent; fg = AppThemeColors.ink }
     }
     val description = "$dayNumber, ${describeDay(info)}" + when (sexProtection) {
         1 -> ", relaciones con protección"
@@ -367,14 +354,14 @@ private fun RowScope.DayCell(
                 .clip(CircleShape)
                 .background(bg)
                 .then(
-                    if (info.isFertile && !info.isOvulation) Modifier.border(1.dp, CfCyanLight, CircleShape)
+                    if (info.isFertile && !info.isOvulation) Modifier.border(1.dp, AppThemeColors.secondary, CircleShape)
                     else Modifier
                 )
-                .then(if (info.isPredictedPeriod) Modifier.dashedCircleBorder(CfPinkStrong) else Modifier)
+                .then(if (info.isPredictedPeriod) Modifier.dashedCircleBorder(AppThemeColors.primary) else Modifier)
                 .then(
                     when {
-                        isSelected -> Modifier.border(2.dp, CfInk, CircleShape)
-                        isToday -> Modifier.border(1.5.dp, CfRose, CircleShape)
+                        isSelected -> Modifier.border(2.dp, AppThemeColors.ink, CircleShape)
+                        isToday -> Modifier.border(1.5.dp, AppThemeColors.primaryDark, CircleShape)
                         else -> Modifier
                     }
                 )
@@ -395,7 +382,7 @@ private fun RowScope.DayCell(
                         .align(Alignment.BottomCenter)
                         .padding(bottom = 3.dp)
                         .size(4.dp)
-                        .background(CfPurple, CircleShape)
+                        .background(AppThemeColors.purple, CircleShape)
                 )
             }
         }
@@ -408,8 +395,8 @@ private fun RowScope.DayCell(
                     .offset(x = 2.dp, y = (-2).dp)
                     .size(15.dp)
                     .clip(CircleShape)
-                    .background(CfWhite)
-                    .border(1.dp, CfWhite, CircleShape),
+                    .background(AppThemeColors.cardBg)
+                    .border(1.dp, AppThemeColors.cardBg, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 AppIconView(
@@ -427,7 +414,7 @@ private fun LegendItem(label: String, modifier: Modifier, swatch: @Composable ()
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         swatch()
         Spacer(Modifier.size(8.dp))
-        Text(label, fontSize = 12.sp, color = CfInk)
+        Text(label, fontSize = 12.sp, color = AppThemeColors.ink)
     }
 }
 
@@ -438,7 +425,7 @@ private fun LegendSwatch(color: Color, dashed: Boolean = false, border: Color? =
             .size(18.dp)
             .clip(CircleShape)
             .background(color)
-            .then(if (dashed) Modifier.dashedCircleBorder(CfPinkStrong) else Modifier)
+            .then(if (dashed) Modifier.dashedCircleBorder(AppThemeColors.primary) else Modifier)
             .then(if (border != null) Modifier.border(1.dp, border, CircleShape) else Modifier)
     )
 }

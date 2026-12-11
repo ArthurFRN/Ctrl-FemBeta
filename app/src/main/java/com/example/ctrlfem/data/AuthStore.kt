@@ -1,117 +1,309 @@
 package com.example.ctrlfem.data
 
 import android.content.Context
-import android.util.Base64
-import org.json.JSONObject
-import java.security.SecureRandom
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.AuthCredential
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.UserProfileChangeRequest
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import java.util.Locale
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 
 /**
- * Cuentas locales. La contraseña/PIN nunca se guarda en claro: se almacena
- * un hash PBKDF2 con sal aleatoria en el almacenamiento privado de la app.
+ * Gestor de Autenticación con Firebase Auth y Cloud Firestore.
  */
-class AuthStore(context: Context) {
+class AuthStore(private val context: Context) {
 
-    private val prefs = context.getSharedPreferences("ctrlfem_auth", Context.MODE_PRIVATE)
+    val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
 
-    fun normalize(username: String): String = username.trim().lowercase(Locale.ROOT)
+    fun normalize(email: String): String = email.trim().lowercase(Locale.ROOT)
 
-    /** Clave estable (hex) para separar los datos de cada usuaria. */
-    fun userKey(username: String): String =
-        normalize(username).toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it) }
+    /** Clave estable (hex/uid) para aislar los datos locales cifrados de cada usuaria. */
+    fun userKey(uidOrEmail: String): String =
+        normalize(uidOrEmail).toByteArray(Charsets.UTF_8).joinToString("") { "%02x".format(it) }
 
-    private fun readUsers(): JSONObject =
-        try {
-            JSONObject(prefs.getString(KEY_USERS, "{}") ?: "{}")
-        } catch (e: Exception) {
-            JSONObject()
-        }
+    fun currentUser(): FirebaseUser? = auth.currentUser
 
-    private fun toAccount(username: String, o: JSONObject) = UserAccount(
-        username = username,
-        name = o.optString("name", username),
-        salt = o.optString("salt"),
-        hash = o.optString("hash")
-    )
-
-    /** Crea la cuenta. Devuelve null si el usuario ya existe. */
-    fun register(name: String, username: String, secret: String): UserAccount? {
-        val key = normalize(username)
-        val users = readUsers()
-        if (users.has(key)) return null
-        val salt = newSalt()
-        val hash = hash(secret, salt)
-        users.put(
-            key,
-            JSONObject().put("name", name.trim()).put("salt", salt).put("hash", hash)
-        )
-        prefs.edit().putString(KEY_USERS, users.toString()).apply()
-        return UserAccount(key, name.trim(), salt, hash)
-    }
-
-    fun login(username: String, secret: String): UserAccount? {
-        val key = normalize(username)
-        val o = readUsers().optJSONObject(key) ?: return null
-        val acc = toAccount(key, o)
-        return if (constantTimeEquals(hash(secret, acc.salt), acc.hash)) acc else null
-    }
-
-    fun find(username: String): UserAccount? {
-        val key = normalize(username)
-        val o = readUsers().optJSONObject(key) ?: return null
-        return toAccount(key, o)
+    fun isUserLoggedInAndVerified(): Boolean {
+        val u = auth.currentUser ?: return false
+        return u.isEmailVerified
     }
 
     fun savedSession(): UserAccount? {
-        val u = prefs.getString(KEY_SESSION, null) ?: return null
-        return find(u)
+        val u = auth.currentUser ?: return null
+        return toAccount(u)
     }
 
-    fun setSession(username: String?) {
-        prefs.edit().apply {
-            if (username == null) remove(KEY_SESSION) else putString(KEY_SESSION, normalize(username))
-        }.apply()
-    }
-
-    fun updateName(username: String, name: String): UserAccount? {
-        val key = normalize(username)
-        val users = readUsers()
-        val o = users.optJSONObject(key) ?: return null
-        o.put("name", name.trim())
-        users.put(key, o)
-        prefs.edit().putString(KEY_USERS, users.toString()).apply()
-        return toAccount(key, o)
-    }
-
-    private fun newSalt(): String {
-        val b = ByteArray(16)
-        SecureRandom().nextBytes(b)
-        return Base64.encodeToString(b, Base64.NO_WRAP)
-    }
-
-    private fun hash(secret: String, salt: String): String {
-        val spec = PBEKeySpec(
-            secret.toCharArray(),
-            Base64.decode(salt, Base64.NO_WRAP),
-            ITERATIONS,
-            256
+    private fun toAccount(user: FirebaseUser, fallbackName: String? = null): UserAccount {
+        val name = when {
+            !user.displayName.isNullOrBlank() -> user.displayName!!
+            !fallbackName.isNullOrBlank() -> fallbackName
+            !user.email.isNullOrBlank() -> user.email!!.substringBefore("@")
+            else -> "Usuaria"
+        }
+        return UserAccount(
+            username = user.uid,
+            name = name,
+            email = user.email ?: "",
+            emailVerified = user.isEmailVerified
         )
-        val bytes = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(spec).encoded
-        return Base64.encodeToString(bytes, Base64.NO_WRAP)
     }
 
-    private fun constantTimeEquals(a: String, b: String): Boolean {
-        if (a.length != b.length) return false
-        var r = 0
-        for (i in a.indices) r = r or (a[i].code xor b[i].code)
-        return r == 0
+    /** Valida correo @gmail.com real con reglas de longitud (6-30 caracteres antes del @) y exclusión de pruebas. */
+    fun validateGmail(email: String): String? {
+        val trimmed = email.trim().lowercase(Locale.ROOT)
+        if (!trimmed.endsWith("@gmail.com")) {
+            return "Debes ingresar una dirección válida de correo @gmail.com."
+        }
+        val localPart = trimmed.substringBefore("@gmail.com")
+        if (localPart.length < 6 || localPart.length > 30) {
+            return "El nombre de usuario del correo debe tener entre 6 y 30 caracteres."
+        }
+        if (localPart.matches(Regex("^[0-9]+$"))) {
+            return "El correo no puede contener únicamente números."
+        }
+        val forbidden = listOf("prueba", "test", "123456", "demo", "ejemplo", "fake")
+        if (forbidden.any { localPart.contains(it) }) {
+            return "Ingresa un correo personal @gmail.com real y no de prueba."
+        }
+        return null
     }
 
-    private companion object {
-        const val KEY_USERS = "users"
-        const val KEY_SESSION = "session_user"
-        const val ITERATIONS = 10_000
+    /** Registro con correo @gmail.com y envío de enlace de verificación obligatoria. */
+    fun registerWithEmail(
+        name: String,
+        email: String,
+        secret: String,
+        onResult: (UserAccount?, String?) -> Unit
+    ) {
+        val validationError = validateGmail(email)
+        if (validationError != null) {
+            onResult(null, validationError)
+            return
+        }
+
+        auth.createUserWithEmailAndPassword(email.trim(), secret)
+            .addOnSuccessListener { result ->
+                val user = result.user
+                if (user != null) {
+                    val profileUpdates = UserProfileChangeRequest.Builder()
+                        .setDisplayName(name.trim())
+                        .build()
+
+                    user.updateProfile(profileUpdates).addOnCompleteListener {
+                        user.sendEmailVerification()
+
+                        val userMap = hashMapOf(
+                            "uid" to user.uid,
+                            "name" to name.trim(),
+                            "email" to email.trim().lowercase(Locale.ROOT),
+                            "emailVerified" to false,
+                            "createdAt" to Timestamp.now(),
+                            "updatedAt" to Timestamp.now()
+                        )
+                        firestore.collection("users").document(user.uid).set(userMap)
+
+                        onResult(toAccount(user, name.trim()), null)
+                    }
+                } else {
+                    onResult(null, "No se pudo crear el usuario.")
+                }
+            }
+            .addOnFailureListener { e ->
+                onResult(null, parseFirebaseError(e))
+            }
+    }
+
+    /** Inicio de sesión con credencial de Google. */
+    fun signInWithGoogleCredential(
+        credential: AuthCredential,
+        onResult: (UserAccount?, String?) -> Unit
+    ) {
+        auth.signInWithCredential(credential)
+            .addOnSuccessListener { result ->
+                val user = result.user
+                if (user != null) {
+                    val userMap = hashMapOf(
+                        "uid" to user.uid,
+                        "name" to (user.displayName ?: "Usuaria"),
+                        "email" to (user.email ?: ""),
+                        "emailVerified" to true,
+                        "updatedAt" to Timestamp.now()
+                    )
+                    firestore.collection("users").document(user.uid)
+                        .set(userMap, SetOptions.merge())
+
+                    onResult(toAccount(user), null)
+                } else {
+                    onResult(null, "No se obtuvo la cuenta de Google.")
+                }
+            }
+            .addOnFailureListener { e ->
+                onResult(null, parseFirebaseError(e))
+            }
+    }
+
+    /** Inicio de sesión con correo y contraseña. */
+    fun loginWithEmail(
+        email: String,
+        secret: String,
+        onResult: (UserAccount?, String?) -> Unit
+    ) {
+        if (email.isBlank() || secret.isEmpty()) {
+            onResult(null, "Ingresa tu correo y contraseña.")
+            return
+        }
+        auth.signInWithEmailAndPassword(email.trim(), secret)
+            .addOnSuccessListener { result ->
+                val user = result.user
+                if (user != null) {
+                    onResult(toAccount(user), null)
+                } else {
+                    onResult(null, "No se encontró el usuario.")
+                }
+            }
+            .addOnFailureListener { e ->
+                onResult(null, parseFirebaseError(e))
+            }
+    }
+
+    /** Reautenticación con contraseña para acciones sensibles como eliminar cuenta. */
+    fun reauthenticateWithPassword(password: String, onResult: (String?) -> Unit) {
+        val user = auth.currentUser
+        val email = user?.email
+        if (user == null || email.isNullOrBlank()) {
+            onResult("No hay ningún usuario autenticado.")
+            return
+        }
+        val credential = EmailAuthProvider.getCredential(email, password)
+        user.reauthenticate(credential)
+            .addOnSuccessListener { onResult(null) }
+            .addOnFailureListener { e -> onResult(parseFirebaseError(e)) }
+    }
+
+    /** Reautenticación con credencial de Google para acciones sensibles. */
+    fun reauthenticateWithGoogle(credential: AuthCredential, onResult: (String?) -> Unit) {
+        val user = auth.currentUser
+        if (user == null) {
+            onResult("No hay ningún usuario autenticado.")
+            return
+        }
+        user.reauthenticate(credential)
+            .addOnSuccessListener { onResult(null) }
+            .addOnFailureListener { e -> onResult(parseFirebaseError(e)) }
+    }
+
+    /** Recarga el estado del usuario para comprobar si ya verificó el correo. */
+    fun reloadAndCheckVerification(onResult: (Boolean, UserAccount?) -> Unit) {
+        val user = auth.currentUser
+        if (user == null) {
+            onResult(false, null)
+            return
+        }
+        user.reload().addOnCompleteListener {
+            val updatedUser = auth.currentUser
+            if (updatedUser != null && updatedUser.isEmailVerified) {
+                firestore.collection("users").document(updatedUser.uid)
+                    .update("emailVerified", true)
+                onResult(true, toAccount(updatedUser))
+            } else {
+                onResult(false, updatedUser?.let { toAccount(it) })
+            }
+        }
+    }
+
+    /** Reenvía el correo de verificación. */
+    fun resendVerificationEmail(onResult: (String?) -> Unit) {
+        val user = auth.currentUser
+        if (user == null) {
+            onResult("No hay ninguna sesión activa.")
+            return
+        }
+        user.sendEmailVerification()
+            .addOnSuccessListener { onResult(null) }
+            .addOnFailureListener { e -> onResult(parseFirebaseError(e)) }
+    }
+
+    /** Envía correo de recuperación de contraseña. */
+    fun sendPasswordReset(email: String, onResult: (String?) -> Unit) {
+        if (email.isBlank()) {
+            onResult("Escribe tu correo electrónico.")
+            return
+        }
+        auth.sendPasswordResetEmail(email.trim())
+            .addOnSuccessListener { onResult(null) }
+            .addOnFailureListener { e -> onResult(parseFirebaseError(e)) }
+    }
+
+    /** Cierra la sesión en Firebase Auth. */
+    fun logout() {
+        auth.signOut()
+    }
+
+    /** Elimina la cuenta en Cloud Firestore y en Firebase Auth. */
+    fun deleteAccount(onResult: (String?) -> Unit) {
+        val user = auth.currentUser
+        if (user == null) {
+            onResult("No hay ningún usuario activo para eliminar.")
+            return
+        }
+        val uid = user.uid
+        firestore.collection("users").document(uid).delete().addOnCompleteListener {
+            user.delete()
+                .addOnSuccessListener { onResult(null) }
+                .addOnFailureListener { e -> onResult(parseFirebaseError(e)) }
+        }
+    }
+
+    /** Actualiza el nombre en el perfil. */
+    fun updateName(name: String, onResult: (UserAccount?, String?) -> Unit) {
+        val user = auth.currentUser ?: return
+        val profileUpdates = UserProfileChangeRequest.Builder()
+            .setDisplayName(name.trim())
+            .build()
+
+        user.updateProfile(profileUpdates).addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                firestore.collection("users").document(user.uid)
+                    .update("name", name.trim(), "updatedAt", Timestamp.now())
+                onResult(toAccount(user, name.trim()), null)
+            } else {
+                onResult(null, parseFirebaseError(task.exception))
+            }
+        }
+    }
+
+    /** Traduce los códigos de error de Firebase a mensajes legibles en español. */
+    fun parseFirebaseError(e: Exception?): String {
+        if (e == null) return "Ocurrió un error inesperado."
+        return when (e) {
+            is FirebaseAuthWeakPasswordException -> "La contraseña debe contener al menos 6 caracteres."
+            is FirebaseAuthInvalidCredentialsException -> "Correo electrónico o contraseña incorrectos."
+            is FirebaseAuthUserCollisionException -> "Ya existe una cuenta registrada con este correo electrónico."
+            is FirebaseAuthInvalidUserException -> "No existe ninguna cuenta registrada con este correo."
+            is FirebaseAuthRecentLoginRequiredException -> "Por seguridad, debes reautenticarte antes de eliminar tu cuenta."
+            else -> {
+                val msg = e.localizedMessage ?: ""
+                when {
+                    msg.contains("ERROR_INVALID_EMAIL") -> "El formato del correo electrónico no es válido."
+                    msg.contains("ERROR_WRONG_PASSWORD") -> "Contraseña incorrecta."
+                    msg.contains("ERROR_USER_NOT_FOUND") -> "No existe ninguna cuenta con este correo."
+                    msg.contains("ERROR_EMAIL_ALREADY_IN_USE") -> "El correo ya está en uso."
+                    msg.contains("network error") || msg.contains("A network error") ->
+                        "Se requiere conexión a Internet para procesar esta solicitud en la nube."
+                    msg.contains("Too many unsuccessful login attempts") || msg.contains("TOO_MANY_ATTEMPTS_TRY_LATER") ->
+                        "Demasiados intentos fallidos. Inténtalo de nuevo más tarde por seguridad."
+                    else -> msg.ifBlank { "Ocurrió un error al procesar tu solicitud." }
+                }
+            }
+        }
     }
 }

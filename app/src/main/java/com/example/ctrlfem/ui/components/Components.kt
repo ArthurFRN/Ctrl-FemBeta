@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,29 +36,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ctrlfem.ui.theme.CfBlush
-import com.example.ctrlfem.ui.theme.CfCyan
-import com.example.ctrlfem.ui.theme.CfInk
-import com.example.ctrlfem.ui.theme.CfLine
-import com.example.ctrlfem.ui.theme.CfMuted
-import com.example.ctrlfem.ui.theme.CfPink
-import com.example.ctrlfem.ui.theme.CfPinkSoft
-import com.example.ctrlfem.ui.theme.CfPinkStrong
-import com.example.ctrlfem.ui.theme.CfRose
+import com.example.ctrlfem.ui.theme.AppThemeColors
 import com.example.ctrlfem.ui.theme.CfWhite
 
 @Composable
 fun SoftCard(
     modifier: Modifier = Modifier,
-    containerColor: Color = CfWhite,
-    borderColor: Color = CfLine,
+    containerColor: Color = AppThemeColors.cardBg,
+    borderColor: Color = AppThemeColors.line,
     contentPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = CfInk),
+        colors = CardDefaults.cardColors(containerColor = containerColor, contentColor = AppThemeColors.ink),
         border = BorderStroke(1.dp, borderColor),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -79,13 +72,13 @@ fun PrimaryButton(
         enabled = enabled,
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CfPinkStrong,
-            contentColor = CfInk,
-            disabledContainerColor = CfPinkSoft,
-            disabledContentColor = CfMuted
+            containerColor = AppThemeColors.primary,
+            contentColor = if (AppThemeColors.isDark) AppThemeColors.bg else AppThemeColors.ink,
+            disabledContainerColor = AppThemeColors.pinkSoft,
+            disabledContentColor = AppThemeColors.muted
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
     ) {
         if (leading != null) {
             leading()
@@ -109,14 +102,14 @@ fun SoftButton(
         enabled = enabled,
         shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = CfPinkSoft,
-            contentColor = CfRose,
-            disabledContainerColor = CfBlush,
-            disabledContentColor = CfMuted
+            containerColor = AppThemeColors.pinkSoft,
+            contentColor = AppThemeColors.primaryDark,
+            disabledContainerColor = AppThemeColors.blush,
+            disabledContentColor = AppThemeColors.muted
         ),
-        border = BorderStroke(1.dp, CfPink),
+        border = BorderStroke(1.dp, AppThemeColors.pink),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 10.dp)
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
     ) {
         if (leading != null) {
             leading()
@@ -146,8 +139,8 @@ fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
         modifier = modifier
             .heightIn(min = 44.dp)
             .clip(shape)
-            .background(if (selected) CfPink else CfWhite)
-            .border(1.dp, if (selected) CfPinkStrong else CfLine, shape)
+            .background(if (selected) AppThemeColors.pinkSoft else AppThemeColors.cardBg)
+            .border(1.dp, if (selected) AppThemeColors.primary else AppThemeColors.line, shape)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
@@ -156,7 +149,7 @@ fun SelectChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: 
             text = label,
             fontSize = 13.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) CfInk else CfMuted,
+            color = if (selected) AppThemeColors.ink else AppThemeColors.muted,
             textAlign = TextAlign.Center
         )
     }
@@ -196,7 +189,7 @@ fun LogoMark(size: Dp = 40.dp) {
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.3f))
-            .background(Brush.linearGradient(listOf(CfPinkStrong, CfCyan))),
+            .background(Brush.linearGradient(listOf(AppThemeColors.primary, AppThemeColors.secondary))),
         contentAlignment = Alignment.Center
     ) {
         Text("C+", color = CfWhite, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.36f).sp)
@@ -210,13 +203,13 @@ fun Dot(color: Color, size: Dp = 8.dp) {
 
 @Composable
 fun cfFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = CfPinkStrong,
-    unfocusedBorderColor = Color(0xFFE9C6D1),
-    focusedLabelColor = CfRose,
-    unfocusedLabelColor = CfMuted,
-    cursorColor = CfRose,
-    focusedContainerColor = CfWhite,
-    unfocusedContainerColor = CfWhite,
-    focusedTextColor = CfInk,
-    unfocusedTextColor = CfInk
+    focusedBorderColor = AppThemeColors.primary,
+    unfocusedBorderColor = AppThemeColors.line,
+    focusedLabelColor = AppThemeColors.primaryDark,
+    unfocusedLabelColor = AppThemeColors.muted,
+    cursorColor = AppThemeColors.primaryDark,
+    focusedContainerColor = AppThemeColors.cardBg,
+    unfocusedContainerColor = AppThemeColors.cardBg,
+    focusedTextColor = AppThemeColors.ink,
+    unfocusedTextColor = AppThemeColors.ink
 )

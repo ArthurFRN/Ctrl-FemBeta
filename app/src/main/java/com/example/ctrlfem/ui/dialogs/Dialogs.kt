@@ -42,13 +42,7 @@ import com.example.ctrlfem.ui.components.PrimaryButton
 import com.example.ctrlfem.ui.components.SoftButton
 import com.example.ctrlfem.ui.components.cfFieldColors
 import com.example.ctrlfem.ui.plural
-import com.example.ctrlfem.ui.theme.CfBlush
-import com.example.ctrlfem.ui.theme.CfInk
-import com.example.ctrlfem.ui.theme.CfMuted
-import com.example.ctrlfem.ui.theme.CfPink
-import com.example.ctrlfem.ui.theme.CfPinkSoft
-import com.example.ctrlfem.ui.theme.CfRose
-import com.example.ctrlfem.ui.theme.CfWhite
+import com.example.ctrlfem.ui.theme.AppThemeColors
 
 @Composable
 private fun DialogFrame(
@@ -64,8 +58,8 @@ private fun DialogFrame(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 24.dp),
             shape = RoundedCornerShape(28.dp),
-            color = CfWhite,
-            contentColor = CfInk
+            color = AppThemeColors.cardBg,
+            contentColor = AppThemeColors.ink
         ) {
             content()
         }
@@ -78,12 +72,12 @@ private fun Label(text: String) {
         text,
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
-        color = CfMuted,
+        color = AppThemeColors.muted,
         modifier = Modifier.padding(bottom = 8.dp, top = 14.dp)
     )
 }
 
-/** Registro de síntomas de un día: actividad sexual, flujo, dolor/cólicos, ánimo, energía y notas. */
+/** Registro de síntomas de un día: actividad sexual, flujo, dolor/cólicos, ánimo, energía y notas privadas. */
 @Composable
 fun SymptomsDialog(
     date: Int,
@@ -106,8 +100,8 @@ fun SymptomsDialog(
                 .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
-            Text("Registrar síntomas", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-            Text(Dates.longDate(date), color = CfMuted, fontSize = 14.sp)
+            Text("Registrar síntomas", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = AppThemeColors.ink)
+            Text(Dates.longDate(date), color = AppThemeColors.muted, fontSize = 14.sp)
 
             Label("Actividad sexual")
             ChoiceRow(
@@ -117,7 +111,7 @@ fun SymptomsDialog(
                 columns = 3
             )
 
-            Label("Flujo")
+            Label("Intensidad de flujo")
             ChoiceRow(Labels.FLOW, flow, { flow = if (it < 0) 0 else it }, columns = 2)
 
             Label("Dolor / cólicos")
@@ -129,13 +123,13 @@ fun SymptomsDialog(
             Label("Energía")
             ChoiceRow(Labels.ENERGY, energy, { energy = it }, columns = 3)
 
-            Label("Notas")
+            Label("Nota privada (${notes.length}/150)")
             OutlinedTextField(
                 value = notes,
-                onValueChange = { if (it.length <= 500) notes = it },
-                placeholder = { Text("¿Algo más que quieras recordar?") },
-                minLines = 3,
-                maxLines = 5,
+                onValueChange = { if (it.length <= 150) notes = it },
+                placeholder = { Text("Nota privada breve...") },
+                minLines = 2,
+                maxLines = 4,
                 shape = RoundedCornerShape(16.dp),
                 colors = cfFieldColors(),
                 modifier = Modifier.fillMaxWidth()
@@ -187,10 +181,10 @@ fun PeriodDialog(
                 .verticalScroll(rememberScrollState())
                 .padding(22.dp)
         ) {
-            Text("Registrar período", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+            Text("Registrar período", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = AppThemeColors.ink)
             Text(
                 "Elige cuándo empezó tu período y cuántos días suele durarte.",
-                color = CfMuted,
+                color = AppThemeColors.muted,
                 fontSize = 14.sp
             )
 
@@ -220,7 +214,7 @@ fun PeriodDialog(
             Text(
                 "Se marcará: ${Dates.rangeLabel(startDay, endDay)}" +
                     if (startDay + duration - 1 > today) " (los días siguientes se estimarán)" else "",
-                color = CfRose,
+                color = AppThemeColors.primaryDark,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -239,7 +233,7 @@ fun PeriodDialog(
                     onClick = onRemoveToday,
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 ) {
-                    Text("Quitar el registro de hoy", color = CfRose, fontWeight = FontWeight.SemiBold)
+                    Text("Quitar el registro de hoy", color = AppThemeColors.primaryDark, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -258,7 +252,7 @@ private fun Stepper(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(CfBlush)
+            .background(AppThemeColors.blush)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -268,7 +262,8 @@ private fun Stepper(
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp
+            fontSize = 15.sp,
+            color = AppThemeColors.ink
         )
         StepButton("+", plusEnabled, onPlus)
     }
@@ -280,7 +275,7 @@ private fun StepButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(if (enabled) CfPink else CfPinkSoft)
+            .background(if (enabled) AppThemeColors.pinkSoft else AppThemeColors.blush)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -288,7 +283,7 @@ private fun StepButton(symbol: String, enabled: Boolean, onClick: () -> Unit) {
             symbol,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = if (enabled) CfInk else CfMuted
+            color = if (enabled) AppThemeColors.ink else AppThemeColors.muted
         )
     }
 }
