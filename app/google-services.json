@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "147084236210",
+    "project_id": "ctrlfem-6ebf3",
+    "storage_bucket": "ctrlfem-6ebf3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:147084236210:android:f75793ae38bac1d06880ab",
+        "android_client_info": {
+          "package_name": "com.zed.ctrlfem"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFSqWm9AOQXNTtVxlj9902ihZMGzI6TdA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
