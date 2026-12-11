@@ -1,6 +1,7 @@
 package com.example.ctrlfem.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,16 +29,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ctrlfem.R
 import com.example.ctrlfem.ui.theme.AppThemeColors
-import com.example.ctrlfem.ui.theme.CfWhite
 
 @Composable
 fun SoftCard(
@@ -184,16 +186,15 @@ fun ChoiceRow(
 }
 
 @Composable
-fun LogoMark(size: Dp = 40.dp) {
-    Box(
+fun LogoMark(size: Dp = 44.dp) {
+    Image(
+        painter = painterResource(id = R.drawable.ic_ctrlfem_logo),
+        contentDescription = "Logo Ctrl+Fem",
+        contentScale = ContentScale.Crop,
         modifier = Modifier
             .size(size)
             .clip(RoundedCornerShape(size * 0.3f))
-            .background(Brush.linearGradient(listOf(AppThemeColors.primary, AppThemeColors.secondary))),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("C+", color = CfWhite, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.36f).sp)
-    }
+    )
 }
 
 @Composable

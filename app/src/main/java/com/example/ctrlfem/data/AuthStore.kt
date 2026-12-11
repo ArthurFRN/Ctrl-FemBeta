@@ -285,20 +285,21 @@ class AuthStore(private val context: Context) {
     fun parseFirebaseError(e: Exception?): String {
         if (e == null) return "Ocurrió un error inesperado."
         return when (e) {
-            is FirebaseAuthWeakPasswordException -> "La contraseña debe contener al menos 6 caracteres."
-            is FirebaseAuthInvalidCredentialsException -> "Correo electrónico o contraseña incorrectos."
-            is FirebaseAuthUserCollisionException -> "Ya existe una cuenta registrada con este correo electrónico."
-            is FirebaseAuthInvalidUserException -> "No existe ninguna cuenta registrada con este correo."
-            is FirebaseAuthRecentLoginRequiredException -> "Por seguridad, debes reautenticarte antes de eliminar tu cuenta."
+            is FirebaseAuthWeakPasswordException -> "La contraseña debe tener al menos 6 caracteres."
+            is FirebaseAuthInvalidCredentialsException -> "Correo o contraseña incorrectos."
+            is FirebaseAuthUserCollisionException -> "Este correo ya tiene una cuenta registrada."
+            is FirebaseAuthInvalidUserException -> "Correo o contraseña incorrectos."
+            is FirebaseAuthRecentLoginRequiredException -> "Por seguridad, debes reautenticarte antes de continuar."
             else -> {
                 val msg = e.localizedMessage ?: ""
                 when {
-                    msg.contains("ERROR_INVALID_EMAIL") -> "El formato del correo electrónico no es válido."
-                    msg.contains("ERROR_WRONG_PASSWORD") -> "Contraseña incorrecta."
-                    msg.contains("ERROR_USER_NOT_FOUND") -> "No existe ninguna cuenta con este correo."
-                    msg.contains("ERROR_EMAIL_ALREADY_IN_USE") -> "El correo ya está en uso."
-                    msg.contains("network error") || msg.contains("A network error") ->
-                        "Se requiere conexión a Internet para procesar esta solicitud en la nube."
+                    msg.contains("ERROR_INVALID_EMAIL") -> "Ingresa un correo electrónico válido."
+                    msg.contains("ERROR_WRONG_PASSWORD") || msg.contains("ERROR_INVALID_CREDENTIAL") -> "Correo o contraseña incorrectos."
+                    msg.contains("ERROR_USER_NOT_FOUND") -> "Correo o contraseña incorrectos."
+                    msg.contains("ERROR_EMAIL_ALREADY_IN_USE") -> "Este correo ya tiene una cuenta registrada."
+                    msg.contains("ERROR_WEAK_PASSWORD") -> "La contraseña debe tener al menos 6 caracteres."
+                    msg.contains("network error") || msg.contains("A network error") || msg.contains("ERROR_NETWORK_REQUEST_FAILED") ->
+                        "Sin conexión a internet."
                     msg.contains("Too many unsuccessful login attempts") || msg.contains("TOO_MANY_ATTEMPTS_TRY_LATER") ->
                         "Demasiados intentos fallidos. Inténtalo de nuevo más tarde por seguridad."
                     else -> msg.ifBlank { "Ocurrió un error al procesar tu solicitud." }

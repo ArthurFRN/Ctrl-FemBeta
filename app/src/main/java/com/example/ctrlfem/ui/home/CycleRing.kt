@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -19,13 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ctrlfem.ui.theme.CfCyanLight
-import com.example.ctrlfem.ui.theme.CfInk
-import com.example.ctrlfem.ui.theme.CfMuted
-import com.example.ctrlfem.ui.theme.CfPink
-import com.example.ctrlfem.ui.theme.CfPinkSoft
-import com.example.ctrlfem.ui.theme.CfPinkStrong
-import com.example.ctrlfem.ui.theme.CfWhite
+import com.example.ctrlfem.ui.theme.AppThemeColors
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -33,7 +29,7 @@ import kotlin.math.sin
 /**
  * Anillo del ciclo:
  *  - Anillo grueso: progreso del ciclo (día actual / duración).
- *  - Anillo fino interior: período (rosa) y ventana fértil (cian).
+ *  - Anillo fino interior: período y ventana fértil.
  */
 @Composable
 fun CycleRing(
@@ -48,6 +44,17 @@ fun CycleRing(
     val target = if (cycleDay == null) 0f else min(1f, cycleDay.toFloat() / cycleLength.toFloat())
     val progress by animateFloatAsState(targetValue = target, animationSpec = tween(900), label = "cycleProgress")
 
+    val isDark = AppThemeColors.isDark
+    val trackColor = if (isDark) AppThemeColors.blush else AppThemeColors.pinkSoft
+    val progressColor = AppThemeColors.primary
+    val markerDotColor = if (isDark) AppThemeColors.bg else AppThemeColors.surface
+    val innerTrackColor = if (isDark) AppThemeColors.blush else AppThemeColors.pinkSoft
+    val innerPeriodColor = AppThemeColors.primaryDark
+    val innerFertileColor = AppThemeColors.secondary
+
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
+
     Box(modifier = modifier.size(250.dp), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val thick = 18.dp.toPx()
@@ -57,7 +64,7 @@ fun CycleRing(
 
             // Pista y progreso
             drawArc(
-                color = CfPinkSoft,
+                color = trackColor,
                 startAngle = -90f,
                 sweepAngle = 360f,
                 useCenter = false,
@@ -67,7 +74,7 @@ fun CycleRing(
             )
             if (progress > 0f) {
                 drawArc(
-                    color = CfPinkStrong,
+                    color = progressColor,
                     startAngle = -90f,
                     sweepAngle = 360f * progress,
                     useCenter = false,
@@ -80,7 +87,7 @@ fun CycleRing(
                 val r = outerDiameter / 2f
                 val cx = size.width / 2f + r * cos(angle).toFloat()
                 val cy = size.height / 2f + r * sin(angle).toFloat()
-                drawCircle(CfWhite, radius = thick * 0.32f, center = Offset(cx, cy))
+                drawCircle(markerDotColor, radius = thick * 0.32f, center = Offset(cx, cy))
             }
 
             // Anillo interior con las fases
@@ -91,7 +98,7 @@ fun CycleRing(
                 val per = 360f / cycleLength
 
                 drawArc(
-                    color = CfPinkSoft,
+                    color = innerTrackColor,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -100,7 +107,7 @@ fun CycleRing(
                     style = Stroke(width = thin)
                 )
                 drawArc(
-                    color = CfPink,
+                    color = innerPeriodColor,
                     startAngle = -90f,
                     sweepAngle = per * periodLength,
                     useCenter = false,
@@ -109,7 +116,7 @@ fun CycleRing(
                     style = Stroke(width = thin)
                 )
                 drawArc(
-                    color = CfCyanLight,
+                    color = innerFertileColor,
                     startAngle = -90f + per * fertileStart,
                     sweepAngle = per * (fertileEnd - fertileStart + 1),
                     useCenter = false,
@@ -121,22 +128,22 @@ fun CycleRing(
         }
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            androidx.compose.material3.Text(
+            Text(
                 "CICLO ACTUAL",
-                color = CfMuted,
+                color = onSurfaceVariantColor,
                 fontSize = 11.sp,
                 letterSpacing = 1.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            androidx.compose.material3.Text(
+            Text(
                 text = if (cycleDay == null) "—" else "Día $cycleDay",
-                color = CfInk,
+                color = onSurfaceColor,
                 fontSize = 40.sp,
                 fontWeight = FontWeight.ExtraBold
             )
-            androidx.compose.material3.Text(
+            Text(
                 text = phaseText,
-                color = CfMuted,
+                color = onSurfaceVariantColor,
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center
             )

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Fondo Degradado Rosa Pastel (#F9B8D0 a #ED6495) -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:type="linear">
+                <item android:color="#FFF9B8D0" android:offset="0.0" />
+                <item android:color="#FFED6495" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Chispas/Líneas de acento arriba a la derecha (#B8296B y #581C5C) -->
+    <path
+        android:strokeColor="#B8296B"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M85,25 L91,19" />
+    <path
+        android:strokeColor="#581C5C"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M86,33 L94,29" />
+
+    <!-- Calendario central inclinado ligeramente -3 grados -->
+    <group
+        android:pivotX="54"
+        android:pivotY="42"
+        android:rotation="-3">
+
+        <!-- Cuerpo del calendario blanco (#FFFFFF) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M24,18 h60 a7,7 0 0 1 7,7 v40 a7,7 0 0 1 -7,7 h-60 a7,7 0 0 1 -7,-7 v-40 a7,7 0 0 1 7,-7 z" />
+
+        <!-- Banda inferior suave (#FCE4EC) -->
+        <path
+            android:fillColor="#FCE4EC"
+            android:pathData="M24,66 h60 a7,7 0 0 1 7,6 v0 a0,0 0 0 1 0,0 h-74 a0,0 0 0 1 0,0 v0 a7,7 0 0 1 7,-6 z" />
+
+        <!-- Cabecera Morada/Ciruela (#6B296E) -->
+        <path
+            android:fillColor="#6B296E"
+            android:pathData="M24,18 h60 a7,7 0 0 1 7,7 v11 h-74 v-11 a7,7 0 0 1 7,-7 z" />
+
+        <!-- Anillas/Ganchos verticales redondeados (#4A154B) -->
+        <path
+            android:fillColor="#4A154B"
+            android:pathData="M38,12 a2.5,2.5 0 0 1 2.5,2.5 v7 a2.5,2.5 0 0 1 -5,0 v-7 a2.5,2.5 0 0 1 2.5,-2.5 z M67,12 a2.5,2.5 0 0 1 2.5,2.5 v7 a2.5,2.5 0 0 1 -5,0 v-7 a2.5,2.5 0 0 1 2.5,-2.5 z" />
+
+        <!-- Brillo en anillas -->
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="0.8"
+            android:strokeLineCap="round"
+            android:pathData="M38.5,14 v4 M67.5,14 v4" />
+
+        <!-- Gota Magenta en el centro del calendario (#C4286D) -->
+        <path
+            android:fillColor="#C4286D"
+            android:pathData="M54,37 C58.5,44 63,49 63,55 C63,60.2 59,64.5 54,64.5 C49,64.5 45,60.2 45,55 C45,49 49.5,44 54,37 Z" />
+    </group>
+
+    <!-- Flor de 5 pétalos en la esquina inferior izquierda (#F49AC1 / #FDE8EE) -->
+    <group
+        android:pivotX="23"
+        android:pivotY="66"
+        android:rotation="-10">
+        <!-- Pétalo superior -->
+        <path android:fillColor="#F49AC1" android:pathData="M23,54 C26,58 26,62 23,66 C20,62 20,58 23,54 Z" />
+        <!-- Pétalo derecho -->
+        <path android:fillColor="#F49AC1" android:pathData="M23,66 C27,63 31,63 35,66 C31,69 27,69 23,66 Z" />
+        <!-- Pétalo inferior derecho -->
+        <path android:fillColor="#F49AC1" android:pathData="M23,66 C26,70 28,74 28,78 C24,76 22,72 23,66 Z" />
+        <!-- Pétalo inferior izquierdo -->
+        <path android:fillColor="#F49AC1" android:pathData="M23,66 C20,70 18,74 18,78 C22,76 24,72 23,66 Z" />
+        <!-- Pétalo izquierdo -->
+        <path android:fillColor="#F49AC1" android:pathData="M23,66 C19,63 15,63 11,66 C15,69 19,69 23,66 Z" />
+        <!-- Capa interna de flor (#FDE8EE) -->
+        <path android:fillColor="#FDE8EE" android:pathData="M23,61 A5,5 0 1,1 22.99,61 Z" />
+        <!-- Centro blanco -->
+        <path android:fillColor="#FFFFFF" android:pathData="M23,64 A2,2 0 1,1 22.99,64 Z" />
+    </group>
+
+    <!-- Reloj circular morado en la esquina inferior derecha (#581C5C) -->
+    <group
+        android:pivotX="74"
+        android:pivotY="64">
+        <!-- Borde exterior morado (#581C5C) -->
+        <path android:fillColor="#581C5C" android:pathData="M74,53 A11,11 0 1,1 73.99,53 Z" />
+        <!-- Círculo interior blanco (#FFFFFF) -->
+        <path android:fillColor="#FFFFFF" android:pathData="M74,55.5 A8.5,8.5 0 1,1 73.99,55.5 Z" />
+        <!-- Manecillas marcando 12:15 (#581C5C) -->
+        <path
+            android:strokeColor="#581C5C"
+            android:strokeWidth="1.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M74,59 v5 h4.5" />
+    </group>
+
+    <!-- Texto "Ctrl+Fem" en blanco abajo -->
+    <!-- C -->
+    <path android:fillColor="#FFFFFF" android:pathData="M26,88 a4,4 0 0 1 -4,-4 a4,4 0 0 1 4,-4 h2 v1.8 h-2 a2.2,2.2 0 0 0 -2.2,2.2 a2.2,2.2 0 0 0 2.2,2.2 h2 v1.8 z" />
+    <!-- t -->
+    <path android:fillColor="#FFFFFF" android:pathData="M31,80 h1.6 v1.6 h1.2 v1.5 h-1.2 v3.5 a1,1 0 0 0 1,1 h0.5 v1.5 h-1 a2.3,2.3 0 0 1 -2.3,-2.3 v-4.2 h-1 v-1.5 h1 z" />
+    <!-- r -->
+    <path android:fillColor="#FFFFFF" android:pathData="M36,81.6 h1.6 v1.2 a2,2 0 0 1 1.8,-1.3 h0.8 v1.7 h-0.6 a1.5,1.5 0 0 0 -1.6,1.6 v3.3 h-1.7 z" />
+    <!-- l -->
+    <path android:fillColor="#FFFFFF" android:pathData="M41.5,78 h1.7 v10.1 h-1.7 z" />
+    <!-- + -->
+    <path android:fillColor="#FFFFFF" android:pathData="M45.5,82.2 h1.5 v-2 h1.5 v2 h1.5 v1.5 h-1.5 v2 h-1.5 v-2 h-1.5 z" />
+    <!-- F -->
+    <path android:fillColor="#FFFFFF" android:pathData="M52.5,78 h4.5 v1.6 h-2.8 v2.5 h2.5 v1.6 h-2.5 v4.4 h-1.7 z" />
+    <!-- e -->
+    <path android:fillColor="#FFFFFF" android:pathData="M59,84.8 h3.8 a2,2 0 0 0 -2,-2 a2,2 0 0 0 -1.8,2 z M59,84.8 a2.1,2.1 0 0 0 2.2,2.3 a2.5,2.5 0 0 0 1.8,-0.7 l1,1 a3.8,3.8 0 0 1 -2.8,1.2 a3.6,3.6 0 0 1 -3.8,-3.8 a3.6,3.6 0 0 1 3.8,-3.8 a3.5,3.5 0 0 1 3.6,3.8 v0.2 z" />
+    <!-- m -->
+    <path android:fillColor="#FFFFFF" android:pathData="M65.5,81.6 h1.6 v1 a2.1,2.1 0 0 1 2,-1.1 a2,2 0 0 1 1.8,1 a2.1,2.1 0 0 1 2,-1.1 a2.1,2.1 0 0 1 2.2,2.3 v4.4 h-1.6 v-4 a1.1,1.1 0 0 0 -1.2,-1.2 a1.2,1.2 0 0 0 -1.2,1.2 v4 h-1.6 v-4 a1.1,1.1 0 0 0 -1.2,-1.2 a1.2,1.2 0 0 0 -1.2,1.2 v4 h-1.6 z" />
+
+</vector>

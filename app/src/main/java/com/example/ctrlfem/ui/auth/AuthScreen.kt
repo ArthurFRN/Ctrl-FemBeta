@@ -1,5 +1,6 @@
 package com.example.ctrlfem.ui.auth
 
+import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -49,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ctrlfem.AppState
 import com.example.ctrlfem.ui.components.LogoMark
+import com.example.ctrlfem.ui.components.Pill
 import com.example.ctrlfem.ui.components.PrimaryButton
 import com.example.ctrlfem.ui.components.SoftButton
 import com.example.ctrlfem.ui.components.SoftCard
@@ -70,6 +74,15 @@ fun AuthScreen(state: AppState) {
     var secret by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
     var showSecret by remember { mutableStateOf(false) }
+    var showConfirm by remember { mutableStateOf(false) }
+
+    var submittedOnce by rememberSaveable { mutableStateOf(false) }
+    var nameTouched by rememberSaveable { mutableStateOf(false) }
+    var emailTouched by rememberSaveable { mutableStateOf(false) }
+    var secretTouched by rememberSaveable { mutableStateOf(false) }
+    var confirmTouched by rememberSaveable { mutableStateOf(false) }
+
+    var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showResetDialog by remember { mutableStateOf(false) }
     var resetEmailInput by remember { mutableStateOf("") }
@@ -98,8 +111,10 @@ fun AuthScreen(state: AppState) {
             val account = task.getResult(ApiException::class.java)
             val idToken = account?.idToken
             if (idToken != null) {
+                isLoading = true
                 val credential = GoogleAuthProvider.getCredential(idToken, null)
                 state.signInWithGoogleCredential(credential) { err ->
+                    isLoading = false
                     error = err
                 }
             } else {
@@ -118,41 +133,96 @@ fun AuthScreen(state: AppState) {
         return
     }
 
-    fun submit() {
-        error = null
+    // Validaciones en tiempo real
+    val nameError = if (registerMode && (nameTouched || submittedOnce)) {
+        if (name.isBlank() || name.trim().length < 2) "Ingresa tu nombre" else null
+    } else null
+
+    val emailError = if (emailTouched || submittedOnce) {
+        when {
+            email.isBlank() -> "Ingresa tu correo electrónico"
+            !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() -> "Ingresa un correo electrónico válido"
+            else -> null
+        }
+    } else null
+
+    val secretHasMinLength = secret.length >= 6
+    val secretHasLetterAndNumber = secret.any { it.isLetter() } && secret.any { it.isDigit() }
+
+    val secretError = if (secretTouched || submittedOnce) {
         if (registerMode) {
-            if (name.isBlank()) {
-                error = "Escribe tu nombre."
+            when {
+                !secretHasMinLength -> "La contraseña debe tener al menos 6 caracteres"
+                !secretHasLetterAndNumber -> "Incluye al menos una letra y un número"
+                else -> null
+            }
+        } else {
+            if (secret.isEmpty()) "Ingresa tu contraseña" else null
+        }
+    } else null
+
+    val confirmError = if (registerMode && (confirmTouched || submittedOnce)) {
+        if (confirm != secret) "Las contraseñas no coinciden" else null
+    } else null
+
+    fun resetErrors() {
+        error = null
+        submittedOnce = false
+        nameTouched = false
+        emailTouched = false
+        secretTouched = false
+        confirmTouched = false
+    }
+
+    fun submit() {
+        submittedOnce = true
+        error = null
+
+        val cleanEmail = email.trim()
+
+        if (registerMode) {
+            if (name.isBlank() || name.trim().length < 2) {
+                error = "Ingresa tu nombre."
                 return
             }
-            val valErr = state.auth.validateGmail(email)
-            if (valErr != null) {
-                error = valErr
+            if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) {
+                error = "Ingresa un correo electrónico válido."
                 return
             }
-            if (secret.length < 6) {
+            if (!secretHasMinLength) {
                 error = "La contraseña debe tener al menos 6 caracteres."
+                return
+            }
+            if (!secretHasLetterAndNumber) {
+                error = "Incluye al menos una letra y un número en tu contraseña."
                 return
             }
             if (secret != confirm) {
                 error = "Las contraseñas no coinciden."
                 return
             }
-            state.registerWithEmail(name, email, secret) { err ->
+
+            isLoading = true
+            state.registerWithEmail(name.trim(), cleanEmail, secret) { err ->
+                isLoading = false
                 error = err
             }
         } else {
-            if (email.isBlank() || secret.isEmpty()) {
-                error = "Ingresa tu correo y contraseña."
+            if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches() || secret.isEmpty()) {
+                error = "Ingresa tu correo y contraseña válidos."
                 return
             }
-            state.loginWithEmail(email, secret) { err ->
+
+            isLoading = true
+            state.loginWithEmail(cleanEmail, secret) { err ->
+                isLoading = false
                 error = err
             }
         }
     }
 
     val visual = if (showSecret) VisualTransformation.None else PasswordVisualTransformation()
+    val visualConfirm = if (showConfirm) VisualTransformation.None else PasswordVisualTransformation()
 
     Box(
         modifier = Modifier
@@ -195,10 +265,12 @@ fun AuthScreen(state: AppState) {
                         .padding(4.dp)
                 ) {
                     ModeTab("Iniciar sesión", !registerMode, Modifier.weight(1f)) {
-                        registerMode = false; error = null
+                        registerMode = false
+                        resetErrors()
                     }
                     ModeTab("Crear cuenta", registerMode, Modifier.weight(1f)) {
-                        registerMode = true; error = null
+                        registerMode = true
+                        resetErrors()
                     }
                 }
                 Spacer(Modifier.height(18.dp))
@@ -211,7 +283,7 @@ fun AuthScreen(state: AppState) {
                     color = AppThemeColors.ink
                 )
                 Text(
-                    text = if (registerMode) "Crea tu cuenta con tu correo @gmail.com."
+                    text = if (registerMode) "Crea tu cuenta para comenzar a registrar tu ciclo."
                     else "Ingresa tus datos para ver tu ciclo y registros.",
                     color = AppThemeColors.muted,
                     fontSize = 13.sp
@@ -222,9 +294,15 @@ fun AuthScreen(state: AppState) {
                 if (registerMode) {
                     OutlinedTextField(
                         value = name,
-                        onValueChange = { name = it; error = null },
+                        onValueChange = {
+                            name = it
+                            nameTouched = true
+                            error = null
+                        },
                         label = { Text("Tu nombre") },
                         singleLine = true,
+                        isError = nameError != null,
+                        supportingText = nameError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -234,10 +312,16 @@ fun AuthScreen(state: AppState) {
 
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it; error = null },
-                        label = { Text("Correo Gmail (@gmail.com)") },
-                        placeholder = { Text("ejemplo@gmail.com") },
+                        onValueChange = {
+                            email = it
+                            emailTouched = true
+                            error = null
+                        },
+                        label = { Text("Correo electrónico") },
+                        placeholder = { Text("ejemplo@correo.com") },
                         singleLine = true,
+                        isError = emailError != null,
+                        supportingText = emailError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
                         keyboardOptions = KeyboardOptions(
@@ -250,9 +334,15 @@ fun AuthScreen(state: AppState) {
 
                     OutlinedTextField(
                         value = secret,
-                        onValueChange = { secret = it; error = null },
+                        onValueChange = {
+                            secret = it
+                            secretTouched = true
+                            error = null
+                        },
                         label = { Text("Contraseña") },
                         singleLine = true,
+                        isError = secretError != null,
+                        supportingText = secretError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         visualTransformation = visual,
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
@@ -267,29 +357,73 @@ fun AuthScreen(state: AppState) {
                         },
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(Modifier.height(12.dp))
+
+                    // Indicador de fortaleza de contraseña
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val activeBg = Color(0xFF4CAF50).copy(alpha = 0.15f)
+                        val activeFg = Color(0xFF2E7D32)
+                        val inactiveBg = AppThemeColors.blush
+                        val inactiveFg = AppThemeColors.muted
+
+                        Pill(
+                            text = if (secretHasMinLength) "✓ Mínimo 6 caracteres" else "• Mínimo 6 caracteres",
+                            background = if (secretHasMinLength) activeBg else inactiveBg,
+                            foreground = if (secretHasMinLength) activeFg else inactiveFg,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Pill(
+                            text = if (secretHasLetterAndNumber) "✓ Letras y números" else "• Letras y números",
+                            background = if (secretHasLetterAndNumber) activeBg else inactiveBg,
+                            foreground = if (secretHasLetterAndNumber) activeFg else inactiveFg,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(Modifier.height(8.dp))
 
                     OutlinedTextField(
                         value = confirm,
-                        onValueChange = { confirm = it; error = null },
-                        label = { Text("Repite tu contraseña") },
+                        onValueChange = {
+                            confirm = it
+                            confirmTouched = true
+                            error = null
+                        },
+                        label = { Text("Confirmar contraseña") },
                         singleLine = true,
-                        visualTransformation = visual,
+                        isError = confirmError != null,
+                        supportingText = confirmError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
+                        visualTransformation = visualConfirm,
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done
                         ),
+                        trailingIcon = {
+                            TextButton(onClick = { showConfirm = !showConfirm }) {
+                                Text(if (showConfirm) "Ocultar" else "Ver", color = AppThemeColors.primaryDark, fontSize = 13.sp)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
                     OutlinedTextField(
                         value = email,
-                        onValueChange = { email = it; error = null },
-                        label = { Text("Correo Gmail (@gmail.com)") },
-                        placeholder = { Text("ejemplo@gmail.com") },
+                        onValueChange = {
+                            email = it
+                            emailTouched = true
+                            error = null
+                        },
+                        label = { Text("Correo electrónico") },
+                        placeholder = { Text("ejemplo@correo.com") },
                         singleLine = true,
+                        isError = emailError != null,
+                        supportingText = emailError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
                         keyboardOptions = KeyboardOptions(
@@ -302,9 +436,15 @@ fun AuthScreen(state: AppState) {
 
                     OutlinedTextField(
                         value = secret,
-                        onValueChange = { secret = it; error = null },
+                        onValueChange = {
+                            secret = it
+                            secretTouched = true
+                            error = null
+                        },
                         label = { Text("Contraseña") },
                         singleLine = true,
+                        isError = secretError != null,
+                        supportingText = secretError?.let { { Text(it, color = MaterialTheme.colorScheme.error) } },
                         visualTransformation = visual,
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
@@ -332,17 +472,23 @@ fun AuthScreen(state: AppState) {
                     }
                 }
 
-                // 4. Mensajes de error/feedback y botón principal rosa ("Entrar" o "Crear mi cuenta")
+                // 4. Mensajes de error/feedback de Firebase o general
                 val err = error
                 if (err != null) {
                     Spacer(Modifier.height(4.dp))
-                    Text(err, color = AppThemeColors.primaryDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text(err, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
 
                 Spacer(Modifier.height(14.dp))
+
                 PrimaryButton(
-                    text = if (registerMode) "Crear mi cuenta" else "Entrar",
+                    text = when {
+                        isLoading -> "Cargando..."
+                        registerMode -> "Crear mi cuenta"
+                        else -> "Entrar"
+                    },
                     onClick = { submit() },
+                    enabled = !isLoading,
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -383,6 +529,7 @@ fun AuthScreen(state: AppState) {
                         val intent = googleSignInClient.signInIntent
                         googleLauncher.launch(intent)
                     },
+                    enabled = !isLoading,
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -398,14 +545,14 @@ fun AuthScreen(state: AppState) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "Ingresa tu correo @gmail.com para enviarte un enlace de restablecimiento.",
+                        "Ingresa tu correo electrónico para enviarte un enlace de restablecimiento.",
                         fontSize = 13.sp,
                         color = AppThemeColors.muted
                     )
                     OutlinedTextField(
                         value = resetEmailInput,
                         onValueChange = { resetEmailInput = it; resetMsg = null },
-                        label = { Text("Correo Gmail") },
+                        label = { Text("Correo electrónico") },
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),
                         colors = cfFieldColors(),
@@ -413,14 +560,14 @@ fun AuthScreen(state: AppState) {
                     )
                     val msg = resetMsg
                     if (msg != null) {
-                        Text(msg, color = AppThemeColors.primaryDark, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(msg, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        state.sendPasswordReset(resetEmailInput) { err ->
+                        state.sendPasswordReset(resetEmailInput.trim()) { err ->
                             if (err == null) {
                                 Toast.makeText(context, "Se envió el correo de recuperación. Revisa tu bandeja de entrada.", Toast.LENGTH_LONG).show()
                                 showResetDialog = false
@@ -454,11 +601,11 @@ private fun UnverifiedEmailCard(state: AppState) {
         contentAlignment = Alignment.Center
     ) {
         SoftCard(modifier = Modifier.fillMaxWidth(), contentPadding = 24.dp) {
-            Text("Verifica tu Gmail 📧", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = AppThemeColors.ink)
+            Text("Verifica tu correo 📧", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = AppThemeColors.ink)
             Spacer(Modifier.height(8.dp))
             Text(
                 "Enviamos un enlace de verificación a ${state.user?.email ?: ""}.\n\n" +
-                    "Por favor, abre tu correo Gmail, toca el enlace de confirmación y luego presiona el botón de abajo para continuar.",
+                    "Por favor, abre tu correo, toca el enlace de confirmación y luego presiona el botón de abajo para continuar.",
                 fontSize = 14.sp,
                 color = AppThemeColors.ink
             )
@@ -466,7 +613,7 @@ private fun UnverifiedEmailCard(state: AppState) {
 
             val msg = message
             if (msg != null) {
-                Text(msg, color = AppThemeColors.primaryDark, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(msg, color = MaterialTheme.colorScheme.error, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(10.dp))
             }
 
